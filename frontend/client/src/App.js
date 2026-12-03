@@ -4,6 +4,9 @@ import Entry from "./Entry.js";
 import Exit from "./Exit.js";
 import TransactionList from "./TransactionList";
 import "./App.css";
+import Login from "./Login";
+import Register from "./Register";
+import Main from "./Main";
 
 function App() {
   return (
@@ -13,12 +16,37 @@ function App() {
         <Link to="/entry">Entry</Link>
         <Link to="/exit">Exit</Link>
         <Link to="/transactions">All Transactions</Link>
+        <Link to="/login">Login</Link>
+        <Link to="/register">Register</Link>
       </div>
       <div className="container">
         <Routes>
-          <Route path="/entry" element={<Entry />} />
-          <Route path="/exit" element={<Exit />} />
-          <Route path="/transactions" element={<TransactionList />} />
+          <Route
+            path="/entry"
+            element={
+              <Main>
+                <Entry />
+              </Main>
+            }
+          />
+          <Route
+            path="/exit"
+            element={
+              <Main>
+                <Exit />
+              </Main>
+            }
+          />
+          <Route
+            path="/transactions"
+            element={
+              <Main>
+                <TransactionList />
+              </Main>
+            }
+          />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
         </Routes>
       </div>
     </BrowserRouter>

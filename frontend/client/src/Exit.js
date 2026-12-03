@@ -10,8 +10,8 @@ const Exit = () => {
   const handleExit = async (e) => {
     e.preventDefault();
 
-    const res = await axios.put(`http://localhost:3000/exit/${ticketId}`);
-
+    const res = await axios.put(`http://localhost:5000/exit/${ticketId}`);
+    console.log("Response:", res.data);
     setExitData(res.data.data);
 
     setTicketId("");
@@ -33,6 +33,7 @@ const Exit = () => {
       </form>
 
       <button
+        type="button"
         onClick={() => {
           setExitData(null);
           setRemaining(null);
@@ -63,6 +64,7 @@ const Exit = () => {
           <br />
           <br />
           <button
+            type="button"
             onClick={() => {
               if (balance >= exitData.tollFee) {
                 setRemaining(balance - exitData.tollFee);
@@ -75,7 +77,7 @@ const Exit = () => {
           </button>
 
           {remaining !== null && (
-            <p>
+            <p className="success">
               ✅ Payment Successful! Remaining Balance:{" "}
               <strong>₹{remaining}</strong>
             </p>

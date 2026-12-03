@@ -44,17 +44,83 @@ app.post("/entry", async (req, res) => {
 });
 
 app.put("/exit/:ticketId", async (req, res) => {
-  const transaction = await Transaction.findOneAndUpdate(
-    { ticketId: req.params.ticketId },
-    { exitTime: Date.now(), status: "Exited", paymentStatus: "Paid" },
-    { new: true }, // returns updated document
-  );
-  res.json({ success: true, data: transaction });
+  try {
+    const transaction = await Transaction.findOneAndUpdate(
+      { ticketId: req.params.ticketId.trim() }, // ADD .trim()
+      { exitTime: Date.now(), status: "Exited", paymentStatus: "Paid" },
+      { new: true },
+    );
+
+    if (!transaction) {
+      return res.status(404).json({ message: "Ticket not found" });
+    }
+
+    res.status(200).json({ success: true, data: transaction });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 app.get("/transactions", async (req, res) => {
   const transactions = await Transaction.find();
   res.json({ success: true, data: transactions });
+});
+
+// REGISTER
+app.post("/register", async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: "Email already registered" });
+    }
+
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = new User({
+      name,
+      email,
+      password: hashedPassword,
+    });
+
+    await user.save();
+    res.status(200).json({ message: "User registered successfully" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// LOGIN
+app.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // Check if user exists
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ message: "Invalid email or password" });
+    }
+
+    // Compare password
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Invalid email or password" });
+    }
+
+    // Create token
+    const token = jwt.sign({ id: user._id }, "secretkey123", {
+      expiresIn: "1h",
+    });
+
+    res
+      .status(200)
+      .json({ message: "Login successful", token, name: user.name });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 app.listen(process.env.PORT, () => {

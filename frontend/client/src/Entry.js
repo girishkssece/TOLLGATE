@@ -11,7 +11,7 @@ const Entry = () => {
 
     const newEntry = { vehicleNumber, vehicleType, driverName };
 
-    const res = await axios.post("http://localhost:3000/entry", newEntry);
+    const res = await axios.post("http://localhost:5000/entry", newEntry);
 
     alert("Entry Recorded! Ticket ID: " + res.data.ticketId);
 

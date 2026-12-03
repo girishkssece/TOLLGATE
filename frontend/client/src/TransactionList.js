@@ -5,7 +5,7 @@ const TransactionList = () => {
   const [transactions, setTransactions] = useState([]);
 
   useEffect(() => {
-    axios.get("http://localhost:3000/transactions").then((res) => {
+    axios.get("http://localhost:5000/transactions").then((res) => {
       setTransactions(res.data.data);
     });
   }, []);
